@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Widget Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .weather-widget {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            color: white;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .weather-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        .widget-header {
+            padding: 20px 15px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .widget-title {
+            font-size: clamp(20px, 5vw, 24px);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .refresh-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: rotate(15deg);
+        }
+
+        .search-container {
+            display: flex;
+            margin-top: 15px;
+            border-radius: 50px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .city-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            min-width: 0;
+        }
+
+        .city-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-btn {
+            padding: 12px 15px;
+            border: none;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .widget-content {
+            padding: 20px 15px;
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .about-us {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .about-icon {
+            font-size: 70px;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .about-title {
+            font-size: 28px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .about-text {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            width: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .feature-text {
+            font-size: 14px;
+        }
+
+        .location {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .location i {
+            font-size: 18px;
+        }
+
+        .city-name {
+            font-size: clamp(20px, 6vw, 28px);
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .date {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .weather-icon {
+            font-size: clamp(60px, 15vw, 90px);
+            margin: 15px 0;
+            filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.3));
+        }
+
+        .temperature {
+            font-size: clamp(48px, 12vw, 72px);
+            font-weight: 700;
+            margin: 10px 0;
+            text-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .weather-description {
+            font-size: clamp(16px, 4vw, 20px);
+            text-transform: capitalize;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .detail-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+            min-height: 100px;
+        }
+
+        .detail-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .detail-icon {
+            font-size: clamp(20px, 5vw, 24px);
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            font-size: clamp(16px, 4vw, 20px);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .detail-label {
+            font-size: clamp(12px, 3vw, 14px);
+            opacity: 0.8;
+            text-align: center;
+        }
+
+        .widget-footer {
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            opacity: 0.7;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: clamp(16px, 4vw, 18px);
+        }
+
+        .loading-spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(255, 0, 0, 0.2);
+            border-radius: 10px;
+            margin: 10px;
+            font-size: clamp(14px, 4vw, 16px);
+        }
+
+        .weather-change {
+            animation: weatherChange 0.8s ease;
+        }
+
+        @keyframes weatherChange {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Weather-specific backgrounds */
+        .weather-sunny {
+            background: linear-gradient(135deg, #ff9d00, #ff2c00);
+        }
+
+        .weather-cloudy {
+            background: linear-gradient(135deg, #757F9A, #D7DDE8);
+        }
+
+        .weather-rainy {
+            background: linear-gradient(135deg, #3a7bd5, #00d2ff);
+        }
+
+        .weather-snowy {
+            background: linear-gradient(135deg, #8e9eab, #eef2f3);
+        }
+
+        .weather-stormy {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+        }
+
+        .weather-default {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        }
+
+        /* Mobile-specific adjustments */
+        @media (max-width: 480px) {
+            .weather-widget {
+                border-radius: 15px;
+            }
+            
+            .widget-header {
+                padding: 15px 12px;
+            }
+            
+            .widget-content {
+                padding: 15px 12px;
+                min-height: 350px;
+            }
+            
+            .weather-details {
+                gap: 10px;
+            }
+            
+            .detail-card {
+                padding: 12px 8px;
+                min-height: 90px;
+            }
+            
+            .temperature {
+                margin: 5px 0;
+            }
+            
+            .weather-icon {
+                margin: 10px 0;
+            }
+            
+            .about-icon {
+                font-size: 60px;
+            }
+            
+            .about-title {
+                font-size: 24px;
+            }
+        }
+
+        /* Very small screens */
+        @media (max-width: 350px) {
+            .weather-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-container {
+                flex-direction: column;
+                border-radius: 15px;
+            }
+            
+            .city-input {
+                border-radius: 15px 15px 0 0;
+            }
+            
+            .search-btn {
+                border-radius: 0 0 15px 15px;
+            }
+            
+            .features {
+                gap: 10px;
+            }
+            
+            .feature {
+                width: 100px;
+                padding: 12px 8px;
+            }
+        }
+
+        /* Landscape orientation on mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                padding: 10px;
+                align-items: flex-start;
+            }
+            
+            .weather-widget {
+                max-width: 600px;
+            }
+            
+            .widget-content {
+                padding: 15px;
+                min-height: 300px;
+            }
+            
+            .weather-details {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .temperature {
+                font-size: 48px;
+            }
+            
+            .weather-icon {
+                font-size: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="weather-widget">
+        <div class="weather-bg weather-default"></div>
+        
+        <div class="widget-header">
+            <h1 class="widget-title">
+                <i class="fas fa-cloud-sun"></i> Weather Pro
+            </h1>
+            <div class="header-controls">
+                <button class="refresh-btn" onclick="refreshApp()" title="Refresh">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" class="city-input" placeholder="Enter city name..." id="city">
+            <button class="search-btn" onclick="getWeather()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+        
+        <div class="widget-content">
+            <div id="result">
+                <!-- About Us content will be displayed here initially -->
+                <div class="about-us">
+                    <div class="about-icon">
+                        <i class="fas fa-cloud-sun-rain"></i>
+                    </div>
+                    <h2 class="about-title">About Weather Pro</h2>
+                    <p class="about-text">
+                        Welcome to Weather Pro - your reliable weather companion. 
+                        Get accurate weather forecasts for any location around the world.
+                    </p>
+                    <div class="features">
+                        <div class="feature">
+                            <div class="feature-icon">
+                                <i class="fas fa-search-location"></i>
+                            </div>
+                            <div class="feature-text">Global Coverage</div>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="feature-text">Real-time Data</div>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="feature-text">Mobile Friendly</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="widget-footer">
+            Powered by WeatherAPI • Updated just now
+        </div>
+    </div>
+
+    <script>
+        // Track current state
+        let currentState = 'about'; // 'about' or 'weather'
+        let currentCity = "";
+        
+        // Initialize with About Us page
+        window.onload = function() {
+            showAboutUs();
+            
+            // Add event listener for Enter key
+            document.getElementById("city").addEventListener("keypress", function(event) {
+                if (event.key === "Enter") {
+                    getWeather();
+                }
+            });
+        };
+        
+        function showAboutUs() {
+            currentState = 'about';
+            document.getElementById("result").innerHTML = `
+                <div class="about-us">
+                    <div class="about-icon">
+                        <i class="fas fa-cloud-sun-rain"></i>
+                    </div>
+                    <h2 class="about-title">About Weather Pro</h2>
+                    <p class="about-text">
+                        Welcome to Weather Pro - your reliable weather companion. 
+                        Get accurate weather forecasts for any location around the world.
+                    </p>
+                    <div class="features">
+                        <div class="feature">
+                            <div class="feature-icon">
+                                <i class="fas fa-search-location"></i>
+                            </div>
+                            <div class="feature-text">Global Coverage</div>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="feature-text">Real-time Data</div>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="feature-text">Mobile Friendly</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Reset background to default
+            document.querySelector('.weather-bg').className = 'weather-bg weather-default';
+        }
+        
+        function refreshApp() {
+            // Clear the search bar
+            document.getElementById("city").value = "";
+            
+            // Always go back to About Us when refreshing
+            showAboutUs();
+        }
+        
+        function getWeather() {
+            let city = document.getElementById("city").value;
+            if (!city) {
+                alert("Please enter a city name");
+                return;
+            }
+            
+            currentCity = city;
+            currentState = 'weather';
+            
+            // Show loading state
+            document.getElementById("result").innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    Loading weather data for ${city}...
+                </div>
+            `;
+            
+            // In a real implementation, this would fetch from your weather.php file
+            // For this demo, we'll simulate API response with mock data
+            setTimeout(() => {
+                // Mock API response - replace with actual fetch call in production
+                const mockData = generateMockWeatherData(city);
+                
+                // Display the weather data
+                displayWeather(mockData);
+            }, 1500);
+        }
+        
+        function generateMockWeatherData(city) {
+            // Base data structure
+            const baseData = {
+                name: city,
+                main: {
+                    temp: Math.round(Math.random() * 30 + 10), // Random temp between 10-40°C
+                    humidity: Math.round(Math.random() * 50 + 30), // Random humidity between 30-80%
+                    feels_like: Math.round(Math.random() * 30 + 10),
+                    pressure: Math.round(Math.random() * 50 + 1000)
+                },
+                weather: [{
+                    main: "Clear",
+                    description: "clear sky",
+                    icon: "01d"
+                }],
+                wind: {
+                    speed: Math.round(Math.random() * 10 + 1) // Random wind speed between 1-11 m/s
+                },
+                visibility: Math.round(Math.random() * 5000 + 5000) // Random visibility between 5-10km
+            };
+            
+            // Set different weather conditions based on city for demo purposes
+            if (city.toLowerCase().includes("london")) {
+                baseData.weather[0] = {
+                    main: "Clouds",
+                    description: "scattered clouds",
+                    icon: "03d"
+                };
+                baseData.main.temp = 15;
+                baseData.main.feels_like = 13;
+            } else if (city.toLowerCase().includes("tokyo")) {
+                baseData.weather[0] = {
+                    main: "Rain",
+                    description: "light rain",
+                    icon: "10d"
+                };
+                baseData.main.temp = 22;
+                baseData.main.feels_like = 24;
+            } else if (city.toLowerCase().includes("new york")) {
+                baseData.weather[0] = {
+                    main: "Snow",
+                    description: "light snow",
+                    icon: "13d"
+                };
+                baseData.main.temp = -2;
+                baseData.main.feels_like = -5;
+            } else if (city.toLowerCase().includes("miami")) {
+                baseData.weather[0] = {
+                    main: "Clear",
+                    description: "sunny",
+                    icon: "01d"
+                };
+                baseData.main.temp = 28;
+                baseData.main.feels_like = 30;
+            } else if (city.toLowerCase().includes("paris")) {
+                baseData.weather[0] = {
+                    main: "Drizzle",
+                    description: "light drizzle",
+                    icon: "09d"
+                };
+                baseData.main.temp = 12;
+                baseData.main.feels_like = 10;
+            } else if (city.toLowerCase().includes("sydney")) {
+                baseData.weather[0] = {
+                    main: "Thunderstorm",
+                    description: "thunderstorm with light rain",
+                    icon: "11d"
+                };
+                baseData.main.temp = 25;
+                baseData.main.feels_like = 27;
+            }
+            
+            return baseData;
+        }
+        
+        function displayWeather(data) {
+            // Get weather type for styling
+            const weatherType = getWeatherType(data.weather[0].main);
+            
+            // Change widget background based on weather
+            document.querySelector('.weather-bg').className = `weather-bg ${weatherType}`;
+            
+            // Get current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const currentDate = now.toLocaleDateString('en-US', options);
+            
+            // Get appropriate weather icon
+            const weatherIcon = getWeatherIcon(data.weather[0].main);
+            
+            document.getElementById("result").innerHTML = `
+                <div class="weather-change">
+                    <div class="location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div class="city-name">${data.name}</div>
+                    </div>
+                    <div class="date">${currentDate}</div>
+                    
+                    <div class="weather-icon">
+                        ${weatherIcon}
+                    </div>
+                    
+                    <div class="temperature">${data.main.temp}°C</div>
+                    <div class="weather-description">${data.weather[0].description}</div>
+                    
+                    <div class="weather-details">
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-temperature-low"></i>
+                            </div>
+                            <div class="detail-value">${data.main.feels_like}°C</div>
+                            <div class="detail-label">Feels Like</div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-tint"></i>
+                            </div>
+                            <div class="detail-value">${data.main.humidity}%</div>
+                            <div class="detail-label">Humidity</div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-wind"></i>
+                            </div>
+                            <div class="detail-value">${data.wind.speed} m/s</div>
+                            <div class="detail-label">Wind Speed</div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div class="detail-value">${(data.visibility/1000).toFixed(1)} km</div>
+                            <div class="detail-label">Visibility</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function getWeatherType(weatherMain) {
+            switch(weatherMain.toLowerCase()) {
+                case 'clear': return 'weather-sunny';
+                case 'clouds': return 'weather-cloudy';
+                case 'rain': 
+                case 'drizzle': return 'weather-rainy';
+                case 'snow': return 'weather-snowy';
+                case 'thunderstorm': return 'weather-stormy';
+                default: return 'weather-default';
+            }
+        }
+        
+        function getWeatherIcon(weatherMain) {
+            switch(weatherMain.toLowerCase()) {
+                case 'clear': return '<i class="fas fa-sun"></i>';
+                case 'clouds': return '<i class="fas fa-cloud"></i>';
+                case 'rain': return '<i class="fas fa-cloud-rain"></i>';
+                case 'drizzle': return '<i class="fas fa-cloud-drizzle"></i>';
+                case 'snow': return '<i class="fas fa-snowflake"></i>';
+                case 'thunderstorm': return '<i class="fas fa-bolt"></i>';
+                default: return '<i class="fas fa-cloud"></i>';
+            }
+        }
+    </script>
+</body>
+</html>
